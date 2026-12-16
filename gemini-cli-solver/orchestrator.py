@@ -743,7 +743,10 @@ async def run_all(args: argparse.Namespace):
     for f in task_results_dir.glob("*.json"):
         try:
             data = json.loads(f.read_text())
-            completed_tasks[f.stem] = data
+            # Only files with a final "score" are complete; partial files
+            # written by _write_agent_result (agents only) must be re-run.
+            if isinstance(data, dict) and "score" in data:
+                completed_tasks[f.stem] = data
         except Exception:
             pass
     if completed_tasks:
